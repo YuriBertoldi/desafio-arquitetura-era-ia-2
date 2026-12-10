@@ -298,9 +298,10 @@ class Run:
         for prefix in step["expect_trace_shape"]["span_prefixes"]:
             if not any(n.startswith(prefix) for n in names):
                 problems.append(f"nenhum span de \"{prefix}\" (spans: {names})")
-        chat = [s for s in spans if "gen_ai.request.model" in tags_of(s)]
+        chat = [s for s in spans if "gen_ai.request.model" in tags_of(s)
+                and tags_of(s).get("gen_ai.operation.name", "chat") == "chat"]
         if not chat:
-            problems.append("nenhum span com gen_ai.request.model")
+            problems.append("nenhum span de chamada ao modelo com gen_ai.request.model")
         else:
             chat_tags = tags_of(chat[0])
             for key in ("gen_ai.usage.input_tokens", "gen_ai.usage.output_tokens",

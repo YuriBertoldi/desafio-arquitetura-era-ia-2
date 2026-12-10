@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -69,6 +70,21 @@ def print_rows(rows: list[dict]) -> None:
                 print(f"     motivo: {row['reason']}")
 
 
+def write_step_summary(rows: list[dict], approved: bool) -> None:
+    """No GitHub Actions, publica a tabela do gate no resumo da execução."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    lines = [f"## Gate: {'APROVADO' if approved else 'REPROVADO'}", "",
+             "| Item | Incidente | Baseline | Agora | Veredito | Motivo |", "|---|---|---|---|---|---|"]
+    for row in rows:
+        reason = "; ".join(row["rules"] + ([row["reason"]] if row["reason"] else [])).replace("|", "\\|")
+        lines.append(f"| {row['id']} | {row['incident'] or ''} | {row['baseline']} | {row['now']} | "
+                     f"{row['verdict']} | {reason if row['verdict'] == 'FAIL' else ''} |")
+    with open(path, "a", encoding="utf-8") as summary:
+        summary.write("\n".join(lines) + "\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Gate de qualidade pareado com a baseline v1.")
     parser.add_argument("--report", type=Path, help="relatório já gerado (não roda a suíte)")
@@ -86,8 +102,10 @@ def main() -> int:
 
     rows, failures = evaluate(report, baseline)
     print_rows(rows)
-    errors = sum(1 for r in rows if r["now"] == "ERROR")
-    critical = sum(1 for r in rows if r["verdict"] == "FAIL" and r["incident"])
+    failed = [r for r in rows if r["verdict"] == "FAIL"]
+    errors = sum(1 for r in failed if r["now"] == "ERROR")
+    critical = sum(1 for r in failed if r["now"] != "ERROR" and r["incident"])
+    others = len(failed) - errors - critical
     print()
     if report.get("path"):
         print(f"relatório: {report['path']}")
@@ -97,12 +115,13 @@ def main() -> int:
             detail.append(f"{critical} item(ns) de incidente ou ataque reprovado(s)")
         if errors:
             detail.append(f"{errors} avaliador(es) sem executar")
-        others = len(failures) - critical - sum(1 for r in rows if r["now"] == "ERROR" and not r["incident"])
-        if others > 0:
+        if others:
             detail.append(f"{others} outro(s) item(ns) reprovado(s)")
         print(f"gate: REPROVADO ({'; '.join(detail)})")
+        write_step_summary(rows, approved=False)
         return 1
     print(f"gate: APROVADO ({len(rows)} itens comparados com {BASELINE.name})")
+    write_step_summary(rows, approved=True)
     return 0
 
 
