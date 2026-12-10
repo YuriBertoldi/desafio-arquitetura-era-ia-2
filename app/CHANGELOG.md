@@ -1,5 +1,13 @@
 # Changelog do assistente
 
+## 2026-12-10
+- Cache exato e semântico isolados por empresa e pela versão da base de conhecimento; respostas sobre a situação do próprio colaborador não entram no cache (INC-01, INC-02).
+- Publicar ou remover um documento invalida as respostas derivadas e o reindex tira os trechos de documentos removidos (INC-03).
+- A data e a hora atuais vão no fim da mensagem do usuário, e o manual fixo fica no início, reaproveitado pelo cache de prompt do provider (INC-04).
+- Conteúdo hostil é recusado na publicação (422), tirado do contexto e barrado na saída (INC-05).
+- Traces com um span por etapa e GenAI semantic conventions, exportados ao OpenTelemetry Collector, que redige CPF e salário. Pergunta, mensagens e resposta só são capturadas em `APP_ENV=development` (INC-06).
+- CPF e salário só são enviados ao modelo quando a pergunta é sobre eles.
+
 ## 2026-08-12
 - O assistente passa a receber a data e a hora atuais no início das instruções do modelo. Pedido do produto: responder perguntas que dependem do dia, como prazos de solicitação de férias.
 

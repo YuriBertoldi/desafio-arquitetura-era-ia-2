@@ -76,7 +76,7 @@ def current_datetime() -> str:
 
 
 def employee_block(employee: dict, question: str) -> str:
-    """Dados do colaborador vindos do RH. CPF e salário só vão ao modelo quando a pergunta é sobre eles."""
+    """Dados do colaborador vindos do RH. CPF e salário só vão ao modelo quando a pergunta é sobre eles (ADR-0004)."""
     asked = question.lower()
     lines = ["[source: colaborador]", f"Nome: {employee['name']}"]
     if "cpf" in asked:
