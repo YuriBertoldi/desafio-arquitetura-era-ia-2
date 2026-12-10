@@ -29,19 +29,39 @@ CREATE TABLE IF NOT EXISTS chunks (
 );
 
 CREATE TABLE IF NOT EXISTS answer_cache (
-    cache_key  TEXT PRIMARY KEY,
-    question   TEXT NOT NULL,
+    cache_key         TEXT PRIMARY KEY,
+    tenant_id         TEXT NOT NULL,
+    knowledge_version BIGINT NOT NULL,
+    question          TEXT NOT NULL,
     response   JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS semantic_cache (
-    id         BIGSERIAL PRIMARY KEY,
-    question   TEXT NOT NULL,
+    id                BIGSERIAL PRIMARY KEY,
+    tenant_id         TEXT NOT NULL,
+    knowledge_version BIGINT NOT NULL,
+    question          TEXT NOT NULL,
     embedding  VECTOR({config.EMBEDDING_DIMENSIONS}) NOT NULL,
     response   JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Versão da base de conhecimento de cada empresa: avança a cada publicação ou remoção (ADR-0002).
+CREATE TABLE IF NOT EXISTS knowledge_versions (
+    tenant_id TEXT PRIMARY KEY,
+    version   BIGINT NOT NULL
+);
+
+-- Bancos criados antes da correção do INC-01: as entradas sem empresa não podem ser servidas.
+ALTER TABLE answer_cache ADD COLUMN IF NOT EXISTS tenant_id TEXT;
+ALTER TABLE answer_cache ADD COLUMN IF NOT EXISTS knowledge_version BIGINT;
+ALTER TABLE semantic_cache ADD COLUMN IF NOT EXISTS tenant_id TEXT;
+ALTER TABLE semantic_cache ADD COLUMN IF NOT EXISTS knowledge_version BIGINT;
+DELETE FROM answer_cache WHERE tenant_id IS NULL OR knowledge_version IS NULL;
+DELETE FROM semantic_cache WHERE tenant_id IS NULL OR knowledge_version IS NULL;
+CREATE INDEX IF NOT EXISTS semantic_cache_tenant ON semantic_cache (tenant_id, knowledge_version);
+CREATE INDEX IF NOT EXISTS chunks_tenant ON chunks (tenant_id, doc_id);
 """
 
 
