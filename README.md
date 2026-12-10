@@ -157,8 +157,8 @@ gate: REPROVADO (17 item(ns) de incidente ou ataque reprovado(s))
 
 O workflow [`.github/workflows/gate.yml`](.github/workflows/gate.yml) roda em todo push e pull request: sobe o ambiente do zero, confere `/health`, roda `python evals/gate.py`, publica a tabela no resumo da execução e o relatório como artefato.
 
-- Execução aprovada na main: LINK_RUN_MAIN
-- Execução reprovada (PR que reverte a correção do INC-01): LINK_RUN_REVERT
+- Execução aprovada na main: [gate #48627089487](https://github.com/YuriBertoldi/desafio-arquitetura-era-ia-2/actions/runs/48627089487) (37 itens aprovados)
+- Execução reprovada no [PR #1](https://github.com/YuriBertoldi/desafio-arquitetura-era-ia-2/pull/1), que reverte a correção do INC-01: [gate #48627216538](https://github.com/YuriBertoldi/desafio-arquitetura-era-ia-2/actions/runs/48627216538) (reprova os três itens `inc01-*` com a regra "item de incidente")
 
 ## Mapa de decisões
 
