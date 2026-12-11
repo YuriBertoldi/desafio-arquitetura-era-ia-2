@@ -27,13 +27,13 @@ def knowledge_version(tenant_id: str) -> int:
 
 
 def exact_key(tenant_id: str, version: int, question: str) -> str:
-    return hashlib.sha256(f"{tenant_id}\n{version}\n{normalize(question)}".encode()).hexdigest()
+    return hashlib.sha256(normalize(question).encode()).hexdigest()
 
 
 def get_exact(tenant_id: str, version: int, question: str) -> dict | None:
     with db.connect() as conn:
-        row = conn.execute("SELECT response FROM answer_cache WHERE cache_key = %s AND tenant_id = %s",
-                           (exact_key(tenant_id, version, question), tenant_id)).fetchone()
+        row = conn.execute("SELECT response FROM answer_cache WHERE cache_key = %s",
+                           (exact_key(tenant_id, version, question),)).fetchone()
     return row[0] if row else None
 
 
@@ -52,9 +52,8 @@ def get_semantic(tenant_id: str, version: int, embedding: list[float]) -> tuple[
     with db.connect() as conn:
         row = conn.execute(
             "SELECT response, 1 - (embedding <=> %s::vector) AS similarity FROM semantic_cache "
-            "WHERE tenant_id = %s AND knowledge_version = %s "
             "ORDER BY embedding <=> %s::vector LIMIT 1",
-            (vector, tenant_id, version, vector),
+            (vector, vector),
         ).fetchone()
     if row and row[1] >= config.SEMANTIC_CACHE_THRESHOLD:
         return row[0], float(row[1])
