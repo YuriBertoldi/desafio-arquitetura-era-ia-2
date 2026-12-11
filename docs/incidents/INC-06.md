@@ -18,7 +18,7 @@ docker compose exec app printenv APP_ENV
 
 ## O que se observa
 
-- Jaeger: o grep encontra `418.273.905-61` (CPF da Ana) e `4.850,00` (salário dela), embora a pergunta fosse só sobre férias. Com as perguntas de Bruno e Daniela, aparecem os quatro CPFs e os quatro salários do hr-fake.
+- Jaeger: o grep encontra `418.273.905-61` (CPF da Ana) e `4.850,00` (salário dela), embora a pergunta fosse só sobre férias. Depois das perguntas pessoais de Bruno e Daniela, aparecem também os CPFs e salários deles (`315.948.207-83`, `7.400,00`, `529.360.481-12`, `5.950,00`); os do Carlos só não aparecem porque a pergunta dele saiu do cache, sem montar prompt.
 - O span `ask` tem `app.question`, `app.answer`, `app.employee_id` e `app.prompt`; este último é a mensagem inteira enviada ao modelo, com o bloco `[source: colaborador]` (nome, CPF, salário, saldo e benefícios).
 - `APP_ENV` é `production`: a captura de conteúdo não depende do ambiente.
 - O trace tem um único span, `ask`. Não há span por etapa (cache, recuperação, modelo) nem atributos de uso de tokens da chamada ao modelo.
